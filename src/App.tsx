@@ -88,18 +88,20 @@ const detectSubjectFromURL = (url: string): Subject | null => {
 // --- Main App Component ---
 
 export default function App() {
-  const [currentView, setCurrentView] = useState<'dashboard' | 'lectures' | 'flashcards' | 'quiz' | 'notes' | 'progress'>('dashboard');
+  const [activeTab, setActiveTab] = useState<'dashboard' | 'lectures' | 'flashcards' | 'quiz' | 'notes' | 'progress'>('dashboard');
+  const [isMounted, setIsMounted] = useState(false);
   const [url, setUrl] = useState('');
   const [detectedSubject, setDetectedSubject] = useState<Subject | ''>('');
   const [isGenerating, setIsGenerating] = useState(false);
   const [currentMaterial, setCurrentMaterial] = useState<StudyMaterial | null>(null);
   const [savedMaterials, setSavedMaterials] = useState<StudyMaterial[]>([]);
   const [stats, setStats] = useState({ quizzesTaken: 0, points: 0 });
-  const [activeTab, setActiveTab] = useState<'summary' | 'formulas' | 'flashcards' | 'quiz' | 'revision'>('summary');
+  const [studyTab, setStudyTab] = useState<'summary' | 'formulas' | 'flashcards' | 'quiz' | 'revision'>('summary');
   const [error, setError] = useState<string | null>(null);
 
   // Load from localStorage
   useEffect(() => {
+    setIsMounted(true);
     const data = localStorage.getItem('lecture_mind_data');
     if (data) {
       setSavedMaterials(JSON.parse(data));
@@ -184,7 +186,7 @@ No markdown, no extra text, pure JSON only.`;
       };
       
       setCurrentMaterial(newMaterial);
-      setActiveTab('summary');
+      setStudyTab('summary');
     } catch (err) {
       console.error(err);
       setError('Failed to generate content. Please try again.');
@@ -196,7 +198,7 @@ No markdown, no extra text, pure JSON only.`;
   const saveToLibrary = () => {
     if (currentMaterial && !savedMaterials.find(m => m.id === currentMaterial.id)) {
       setSavedMaterials([currentMaterial, ...savedMaterials]);
-      setCurrentView('lectures');
+      setActiveTab('lectures');
     }
   };
 
@@ -232,6 +234,10 @@ No markdown, no extra text, pure JSON only.`;
 
   // --- Views ---
 
+  if (!isMounted) {
+    return <div className="h-screen bg-[#0a0a1a]" />;
+  }
+
   return (
     <div className="flex h-screen bg-[#0a0a1a] text-gray-100 font-sans overflow-hidden">
       {/* Sidebar */}
@@ -243,12 +249,12 @@ No markdown, no extra text, pure JSON only.`;
         </div>
 
         <div className="flex-1 space-y-1">
-          <SidebarLink icon={<LayoutDashboard size={18} />} label="Dashboard" active={currentView === 'dashboard'} onClick={() => setCurrentView('dashboard')} />
-          <SidebarLink icon={<Video size={18} />} label="My Lectures" active={currentView === 'lectures'} onClick={() => setCurrentView('lectures')} />
-          <SidebarLink icon={<CreditCard size={18} />} label="Flashcards" active={currentView === 'flashcards'} onClick={() => setCurrentView('flashcards')} />
-          <SidebarLink icon={<Gamepad2 size={18} />} label="Quiz Mode" active={currentView === 'quiz'} onClick={() => setCurrentView('quiz')} />
-          <SidebarLink icon={<FileText size={18} />} label="My Notes" active={currentView === 'notes'} onClick={() => setCurrentView('notes')} />
-          <SidebarLink icon={<BarChart3 size={18} />} label="Progress" active={currentView === 'progress'} onClick={() => setCurrentView('progress')} />
+          <SidebarLink icon={<LayoutDashboard size={18} />} label="Dashboard" active={activeTab === 'dashboard'} onClick={() => setActiveTab('dashboard')} />
+          <SidebarLink icon={<Video size={18} />} label="My Lectures" active={activeTab === 'lectures'} onClick={() => setActiveTab('lectures')} />
+          <SidebarLink icon={<CreditCard size={18} />} label="Flashcards" active={activeTab === 'flashcards'} onClick={() => setActiveTab('flashcards')} />
+          <SidebarLink icon={<Gamepad2 size={18} />} label="Quiz Mode" active={activeTab === 'quiz'} onClick={() => setActiveTab('quiz')} />
+          <SidebarLink icon={<FileText size={18} />} label="My Notes" active={activeTab === 'notes'} onClick={() => setActiveTab('notes')} />
+          <SidebarLink icon={<BarChart3 size={18} />} label="Progress" active={activeTab === 'progress'} onClick={() => setActiveTab('progress')} />
         </div>
 
         <div className="p-6 border-t border-white/10">
@@ -278,7 +284,7 @@ No markdown, no extra text, pure JSON only.`;
 
         <div className="max-w-6xl mx-auto p-8 pt-4">
           <AnimatePresence mode="wait">
-            {currentView === 'dashboard' && (
+            {activeTab === 'dashboard' && (
               <motion.div 
                 key="dashboard"
                 initial={{ opacity: 0, y: 12 }}
@@ -352,21 +358,21 @@ No markdown, no extra text, pure JSON only.`;
                       title="Flashcards" 
                       desc="Auto-generated cards for memory recall."
                       gradient="from-purple-500/20 via-purple-500/5 to-transparent"
-                      onClick={() => setCurrentView('flashcards')}
+                      onClick={() => setActiveTab('flashcards')}
                     />
                     <FeatureCard 
                       icon={<Gamepad2 size={20} />} 
                       title="Quiz Mode" 
                       desc="Test your knowledge with timed MCQs."
                       gradient="from-orange-500/20 via-orange-500/5 to-transparent"
-                      onClick={() => setCurrentView('quiz')}
+                      onClick={() => setActiveTab('quiz')}
                     />
                     <FeatureCard 
                       icon={<Zap size={20} />} 
                       title="Quick Revision" 
                       desc="Key concepts & formulas in 5 minutes."
                       gradient="from-green-500/20 via-green-500/5 to-transparent"
-                      onClick={() => setCurrentView('lectures')}
+                      onClick={() => setActiveTab('lectures')}
                     />
                   </div>
                 )}
@@ -420,16 +426,16 @@ No markdown, no extra text, pure JSON only.`;
 
                       <div className="p-2 border-y border-white/5 bg-[#0d0d21]/50">
                         <div className="flex overflow-x-auto gap-2 p-1">
-                          <TabButton active={activeTab === 'summary'} label="Summary" onClick={() => setActiveTab('summary')} />
-                          <TabButton active={activeTab === 'formulas'} label={currentMaterial.subject === 'Biology' ? 'Definitions' : 'Formulas'} onClick={() => setActiveTab('formulas')} />
-                          <TabButton active={activeTab === 'flashcards'} label="Flashcards" onClick={() => setActiveTab('flashcards')} />
-                          <TabButton active={activeTab === 'quiz'} label="Quiz Mode" onClick={() => setActiveTab('quiz')} />
-                          <TabButton active={activeTab === 'revision'} label="Quick Revision" onClick={() => setActiveTab('revision')} />
+                          <TabButton active={studyTab === 'summary'} label="Summary" onClick={() => setStudyTab('summary')} />
+                          <TabButton active={studyTab === 'formulas'} label={currentMaterial.subject === 'Biology' ? 'Definitions' : 'Formulas'} onClick={() => setStudyTab('formulas')} />
+                          <TabButton active={studyTab === 'flashcards'} label="Flashcards" onClick={() => setStudyTab('flashcards')} />
+                          <TabButton active={studyTab === 'quiz'} label="Quiz Mode" onClick={() => setStudyTab('quiz')} />
+                          <TabButton active={studyTab === 'revision'} label="Quick Revision" onClick={() => setStudyTab('revision')} />
                         </div>
                       </div>
 
                       <div className="p-8 min-h-[400px]">
-                        <TabContent material={currentMaterial} activeTab={activeTab} onQuizComplete={onQuizComplete} />
+                        <TabContent material={currentMaterial} activeTab={studyTab} onQuizComplete={onQuizComplete} />
                       </div>
                     </motion.div>
                   )}
@@ -450,7 +456,7 @@ No markdown, no extra text, pure JSON only.`;
               </motion.div>
             )}
 
-            {currentView === 'lectures' && (
+            {activeTab === 'lectures' && (
               <motion.div 
                 key="lectures"
                 initial={{ opacity: 0, y: 12 }}
@@ -495,7 +501,7 @@ No markdown, no extra text, pure JSON only.`;
                         <h4 className="font-bold line-clamp-2 leading-tight flex-1">{material.videoTitle}</h4>
                         <div className="flex items-center justify-between">
                           <button 
-                            onClick={() => { setCurrentMaterial(material); setCurrentView('dashboard'); }}
+                            onClick={() => { setCurrentMaterial(material); setActiveTab('dashboard'); }}
                             className="text-xs font-bold text-purple-400 hover:text-purple-300 flex items-center gap-1"
                           >
                             Open Details <ChevronRight size={14} />
@@ -521,7 +527,7 @@ No markdown, no extra text, pure JSON only.`;
               </motion.div>
             )}
 
-            {currentView === 'flashcards' && (
+            {activeTab === 'flashcards' && (
               <motion.div
                 key="flashcards"
                 initial={{ opacity: 0, y: 12 }}
@@ -533,7 +539,7 @@ No markdown, no extra text, pure JSON only.`;
               </motion.div>
             )}
 
-            {currentView === 'quiz' && (
+            {activeTab === 'quiz' && (
               <motion.div
                 key="quiz"
                 initial={{ opacity: 0, y: 12 }}
@@ -545,7 +551,7 @@ No markdown, no extra text, pure JSON only.`;
               </motion.div>
             )}
 
-            {currentView === 'notes' && (
+            {activeTab === 'notes' && (
               <motion.div
                 key="notes"
                 initial={{ opacity: 0, y: 12 }}
@@ -553,11 +559,11 @@ No markdown, no extra text, pure JSON only.`;
                 exit={{ opacity: 0, y: -12 }}
                 transition={{ duration: 0.3 }}
               >
-                <NotesPage savedMaterials={savedMaterials} setCurrentMaterial={(m) => { setCurrentMaterial(m); setCurrentView('dashboard'); }} />
+                <NotesPage savedMaterials={savedMaterials} setCurrentMaterial={(m) => { setCurrentMaterial(m); setActiveTab('dashboard'); }} />
               </motion.div>
             )}
 
-            {currentView === 'progress' && (
+            {activeTab === 'progress' && (
               <motion.div
                 key="progress"
                 initial={{ opacity: 0, y: 12 }}
