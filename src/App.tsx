@@ -284,6 +284,7 @@ No markdown, no extra text, pure JSON only.`;
                 initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -12 }}
+                transition={{ duration: 0.3 }}
                 className="space-y-12"
               >
                 {/* Hero Section */}
@@ -452,8 +453,10 @@ No markdown, no extra text, pure JSON only.`;
             {currentView === 'lectures' && (
               <motion.div 
                 key="lectures"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -12 }}
+                transition={{ duration: 0.3 }}
                 className="space-y-8"
               >
                 <div className="flex items-center justify-between">
@@ -470,18 +473,18 @@ No markdown, no extra text, pure JSON only.`;
 
                 <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
                   {savedMaterials.length > 0 ? savedMaterials.map((material) => (
-            <div 
-              key={material.id} 
-              className="group glass overflow-hidden hover:bg-white/[0.08] transition-all flex flex-col"
-            >
-              <div className="aspect-video relative bg-slate-900 overflow-hidden">
-                <img 
-                  src={`https://img.youtube.com/vi/${material.videoId}/maxresdefault.jpg`} 
-                  alt="thumbnail" 
-                  className="w-full h-full object-cover opacity-40 group-hover:scale-105 transition-transform"
-                  referrerPolicy="no-referrer"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-bg-deep to-transparent"></div>
+                    <div 
+                      key={material.id} 
+                      className="group glass overflow-hidden hover:bg-white/[0.08] transition-all flex flex-col"
+                    >
+                      <div className="aspect-video relative bg-slate-900 overflow-hidden">
+                        <img 
+                          src={`https://img.youtube.com/vi/${material.videoId}/maxresdefault.jpg`} 
+                          alt="thumbnail" 
+                          className="w-full h-full object-cover opacity-40 group-hover:scale-105 transition-transform"
+                          referrerPolicy="no-referrer"
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-t from-bg-deep to-transparent"></div>
                         <div className="absolute top-3 left-3 flex gap-2">
                            <span className={`px-2 py-0.5 rounded-full text-[9px] font-bold border ${SUBJECT_COLORS[material.subject]}`}>
                             {material.subject}
@@ -511,7 +514,7 @@ No markdown, no extra text, pure JSON only.`;
                       <div className="w-16 h-16 bg-[#1a1a3a] rounded-full flex items-center justify-center mx-auto">
                         <History className="text-gray-600" />
                       </div>
-                      <p className="text-gray-500">No lectures saved yet. Start by summarizing a video!</p>
+                      <p className="text-gray-500">Your saved lectures will appear here. Start by summarizing a video!</p>
                     </div>
                   )}
                 </div>
@@ -519,19 +522,51 @@ No markdown, no extra text, pure JSON only.`;
             )}
 
             {currentView === 'flashcards' && (
-              <FlashcardsPage savedMaterials={savedMaterials} />
+              <motion.div
+                key="flashcards"
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -12 }}
+                transition={{ duration: 0.3 }}
+              >
+                <FlashcardsPage savedMaterials={savedMaterials} />
+              </motion.div>
             )}
 
             {currentView === 'quiz' && (
-              <QuizPage savedMaterials={savedMaterials} onQuizComplete={onQuizComplete} />
+              <motion.div
+                key="quiz"
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -12 }}
+                transition={{ duration: 0.3 }}
+              >
+                <QuizPage savedMaterials={savedMaterials} onQuizComplete={onQuizComplete} />
+              </motion.div>
             )}
 
             {currentView === 'notes' && (
-              <NotesPage savedMaterials={savedMaterials} setCurrentMaterial={(m) => { setCurrentMaterial(m); setCurrentView('dashboard'); }} />
+              <motion.div
+                key="notes"
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -12 }}
+                transition={{ duration: 0.3 }}
+              >
+                <NotesPage savedMaterials={savedMaterials} setCurrentMaterial={(m) => { setCurrentMaterial(m); setCurrentView('dashboard'); }} />
+              </motion.div>
             )}
 
             {currentView === 'progress' && (
-              <ProgressPage savedMaterials={savedMaterials} />
+              <motion.div
+                key="progress"
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -12 }}
+                transition={{ duration: 0.3 }}
+              >
+                <ProgressPage savedMaterials={savedMaterials} />
+              </motion.div>
             )}
           </AnimatePresence>
         </div>
@@ -903,7 +938,13 @@ function FlashcardsPage({ savedMaterials }: { savedMaterials: StudyMaterial[] })
             </button>
           </div>
         ))}
-        {savedMaterials.length === 0 && <p className="text-gray-500 text-center col-span-full py-10">Generate some material to start studying!</p>}
+        {savedMaterials.length === 0 && (
+          <div className="col-span-full py-20 text-center space-y-4">
+            <CreditCard className="mx-auto text-slate-700" size={48} />
+            <p className="text-slate-500 font-medium text-lg">Flashcards section</p>
+            <p className="text-slate-600 text-sm">Save a lecture to generate smart flashcards automatically.</p>
+          </div>
+        )}
       </div>
     </div>
   );
@@ -943,6 +984,13 @@ function QuizPage({ savedMaterials, onQuizComplete }: { savedMaterials: StudyMat
             </button>
           </div>
         ))}
+        {savedMaterials.length === 0 && (
+          <div className="col-span-full py-20 text-center space-y-4">
+            <Gamepad2 className="mx-auto text-slate-700" size={48} />
+            <p className="text-slate-500 font-medium text-lg">Start quiz here</p>
+            <p className="text-slate-600 text-sm">Summarize a lecture to generate quiz questions based on the content.</p>
+          </div>
+        )}
       </div>
     </div>
   );
@@ -970,6 +1018,13 @@ function NotesPage({ savedMaterials, setCurrentMaterial }: { savedMaterials: Stu
               </button>
             </div>
           ))}
+          {savedMaterials.length === 0 && (
+            <div className="col-span-full py-20 text-center space-y-4">
+              <FileText className="mx-auto text-slate-700" size={48} />
+              <p className="text-slate-500 font-medium text-lg">Your notes</p>
+              <p className="text-slate-600 text-sm">All your generated structured notes will be organized here.</p>
+            </div>
+          )}
        </div>
     </div>
   );
@@ -986,7 +1041,10 @@ function ProgressPage({ savedMaterials }: { savedMaterials: StudyMaterial[] }) {
 
   return (
     <div className="space-y-8 animate-in fade-in duration-500">
-      <h2 className="text-3xl font-bold">Learning Analytics</h2>
+      <div className="flex items-center justify-between">
+        <h2 className="text-3xl font-bold">Learning Analytics</h2>
+        <p className="text-slate-500 text-sm font-medium">Your progress analytics</p>
+      </div>
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         <div className="md:col-span-2 glass p-8 flex flex-col gap-6">
           <div className="flex justify-between items-center">
